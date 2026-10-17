@@ -86,11 +86,11 @@ function SGGateRemote.pair(character, id, instance, itemId, driveIdentity)
     return true
 end
 
--- Choose the nearest loaded gate with a matching carried remote. Do not skip a
+-- Choose the nearest loaded gate with a matching eligible remote. Do not skip a
 -- busy/unpowered gate and unexpectedly operate a farther one instead.
-function SGGateRemote.nearest(character, selectedItem)
+function SGGateRemote.nearest(character, selectedItem, availableItems)
     if not character or character:isDead() then return end
-    local items = selectedItem and { selectedItem } or SGGateRemote.items(character)
+    local items = selectedItem and { selectedItem } or availableItems or SGGateRemote.items(character)
     local bestId, bestItem, bestDistance
     local playerSquare = character:getCurrentSquare()
     if not playerSquare then return end

@@ -1,5 +1,6 @@
 require "SG_Gate"
 require "SG_GateRemoteAction"
+require "SG_GateRemoteAccess"
 require "TimedActions/ISTimedActionQueue"
 
 local function queuePair(character, id, instance, remoteId, driveIdentity)

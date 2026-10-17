@@ -1,6 +1,7 @@
 require "keyBinding"
 require "SG_Gate"
 require "SG_GateRemote"
+require "SG_GateRemoteAccess"
 
 local binding = "SG_UseRemote"
 local exists = false

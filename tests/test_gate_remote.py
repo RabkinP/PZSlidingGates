@@ -129,6 +129,8 @@ receive('SlidingGates','result',{id=id,request=packets[1].args.request,remote=tr
 assert(p.message=='Tooltip_SG_Drive_power')
 assert(SGGateRemote.activate(p,remote) and #packets==2)
 -- Menu and hotkey use the same activation function, including grouped inventory entries.
+-- External-container transactions are exercised in test_gate_remote_access.py.
+package.preload['SG_GateRemoteAccess']=function() return true end
 ISTimedActionQueue={add=function(action) queued=action end}
 package.preload['TimedActions/ISTimedActionQueue']=function() return true end
 luautils={walkAdj=function() return true end}

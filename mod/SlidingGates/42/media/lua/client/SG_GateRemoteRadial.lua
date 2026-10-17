@@ -9,7 +9,7 @@ local function addRemote(character)
     -- Busy/unpowered gates remain selectable so activation explains the failure.
     if not SGGateRemote.nearest(character) then return end
     local menu = getPlayerRadialMenu(character:getPlayerNum())
-    menu:addSlice(getText("ContextMenu_SG_UseRemote"), getTexture("Item_SG_GateRemote"),
+    menu:addSlice(getText("ContextMenu_SG_UseRemote"), getTexture("media/textures/SG_RadialRemote.png"),
         SGGateRemote.activate, character)
     return true
 end
@@ -72,11 +72,12 @@ end
 
 local originalShowRadialMenu = ISVehicleMenu.showRadialMenu
 function ISVehicleMenu.showRadialMenu(character)
+    local menu = getPlayerRadialMenu(character:getPlayerNum())
+    local speedControls = UIManager.getSpeedControls()
+    local openingInside = character:getVehicle() and not menu:isReallyVisible()
+        and not isGamePaused() and not (speedControls and speedControls:getCurrentGameSpeed() == 0)
     originalShowRadialMenu(character)
-    -- Vanilla also routes outside-vehicle menus here and toggles visible menus
-    -- closed. Only extend the vehicle interior menu when it was actually opened.
-    if character:getVehicle() and getPlayerRadialMenu(character:getPlayerNum()):isReallyVisible()
-        and not isGamePaused() then
-        addRemote(character)
-    end
+    -- AddUI can defer visibility until the next UI update. Decide whether this
+    -- call opens the interior wheel from its prior state, not its new visibility.
+    if openingInside then addRemote(character) end
 end

@@ -16,6 +16,7 @@ ICONS = [
     ('gate-remote', 'Item_SG_GateRemote', 32),
     ('build-gate-2', 'SG_BuildGate2', 48),
     ('build-gate-4', 'SG_BuildGate4', 48),
+    ('gate-remote-radial', 'SG_RadialRemote', 64),
 ]
 
 
@@ -35,7 +36,7 @@ def prepare(source, size):
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     PREVIEW.mkdir(parents=True, exist_ok=True)
-    sheet = Image.new('RGB', (760, 5*150), '#343434')
+    sheet = Image.new('RGB', (760, len(ICONS)*150), '#343434')
     draw = ImageDraw.Draw(sheet)
     for row, (name, texture, native_size) in enumerate(ICONS):
         source = Image.open(SOURCE / f'{name}.png').convert('RGBA')

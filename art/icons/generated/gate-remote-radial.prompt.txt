@@ -1,0 +1,6 @@
+Built-in image_gen, 2026-10-17. No input images; new radial-menu asset.
+
+Use case: stylized-concept. Asset type: single small game radial-menu icon for Project Zomboid. Create an isolated RF gate remote fob with ONE oversized round button and TWO clear radio signal arcs radiating upward/right. Transparent background, actual alpha, no backdrop or shadow plate. Square composition with generous transparent margin; the remote plus waves fill about 80% of the square. Compact rounded rectangular remote seen almost front-on at a slight diagonal. High contrast pale silver/ivory remote body, bold charcoal outline, one muted brick-red button. Two thick pale ivory radio arcs with thin dark outlines, visually separate from the body. A little simple shaded volume matching a utilitarian game inventory icon, crisp clean shapes rather than photorealism. Must stay immediately recognizable at 48 by 48 pixels. Very sparse details. No keyring, no gate drawing, no hand, no text, no letters, no logos, no border, no watermark. This is a new menu asset; do not replace or edit the existing inventory icon.
+
+Preparation: tools/build_icons.py, unchanged alpha-preserving fitting algorithm.
+Native output: 64x64, matching installed media/ui/vehicles radial icons.

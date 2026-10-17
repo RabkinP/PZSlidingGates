@@ -1,7 +1,7 @@
 # Sliding Gates icons
 
-The five originals in `generated/` were created with the built-in image generator,
-one agent at a time. Prompts and reference roles are in `PROMPTS.md`.
+The originals in `generated/` were created with the built-in image generator.
+Prompts and reference roles are in `PROMPTS.md` and `generated/*.prompt.txt`.
 
 Run `python tools/build_icons.py` from the repository to reproduce the game PNGs.
 This preparation preserves the original artwork and alpha: bounds are measured
@@ -16,6 +16,7 @@ It does not recolour, sharpen or repaint the images.
 | GateRemote | Item_SG_GateRemote.png | 32 × 32 |
 | ES_SlidingGateChainLink2 | SG_BuildGate2.png | 48 × 48 |
 | ES_SlidingGateChainLink4 | SG_BuildGate4.png | 48 × 48 |
+| Remote radial-menu action | SG_RadialRemote.png | 64 × 64 |
 
 The installed vanilla `UI2.pack` uses 32 × 32 untrimmed canvases for Generator,
 RemoteCrafted and CarBatteryCharger, and 48 × 48 for Build_ShortWireGate.

@@ -43,7 +43,9 @@ function getPlayerRadialMenu(num)
   function m:addSlice(text,texture,callback,...) table.insert(self.slices,{text=text,callback=callback,args={...}}) end
   function m:isEmpty() return #self.slices==0 end
   function m:isReallyVisible() return self.visible end
-  function m:addToUIManager() self.visible=true end
+  function m:addToUIManager()
+   if deferUI then self.pendingVisible=true else self.visible=true end
+  end
   function m:undisplay() self.visible=false end
   function m:setX(x) self.x=x end
   function m:setY(y) self.y=y end
@@ -119,6 +121,12 @@ p.inv:Remove(remote);assert(not open().visible);p.inv:AddItem(remote)
 p.nearCar=car;m=open();assert(m.visible and #m.slices>1 and remoteSlice(m))
 p.car=car;m=open();assert(m.visible and #m.slices>1 and remoteSlice(m))
 ISVehicleMenu.showRadialMenu(p);assert(not m.visible)
+-- Adding UI may be deferred until the next UIManager update. Building the
+-- interior slice must not depend on visibility immediately after AddUI.
+deferUI=true;m=open();assert(m.pendingVisible)
+m.visible=true;m.pendingVisible=nil
+assert(remoteSlice(m), 'vehicle remote missing when UI visibility is deferred')
+deferUI=false;m:undisplay()
 paused=true;assert(not open().visible);paused=false
 p.car=nil;p.nearCar=nil
 JoypadState.players[2]={};m=open()

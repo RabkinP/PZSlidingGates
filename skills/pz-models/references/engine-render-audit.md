@@ -431,3 +431,31 @@ Installed JAR SHA256 `E1A69EB743EDE60B213A0FE7F8B83D4FCAB773036D256CC4543A336F3B
 - `ISBuildingObject.getSprite` and `ISBuildIsoEntity.getFace` only understand nSprite 1..4.
   The build packet serializes the Lua nSprite value as-is, so nSprite 5..8 can carry an
   extra cursor state to the authority if both functions are wrapped to see 1..4.
+
+## See-through closed door carriers (2026-10-17)
+
+Installed JAR SHA256 `E1A69EB743EDE60B213A0FE7F8B83D4FCAB773036D256CC4543A336F3B058A33`;
+classes decompiled with CFR; `newtiledefinitions.tiles` parsed (tdef v1). Found by the SlidingDoors
+project while preparing grille, chain-link and glass sliding doors.
+
+- Classes whose bytecode mentions `doorTrans`: `IsoPropertyType`, `TilePropertyKey`, `IsoObject`,
+  `LightingJNI`, `FBORenderCell`, `IsoDoor`, `IsoThumpable`. Nothing else reads it.
+- `IsoGridSquare.CalculateVisionBlocked` ignores `collideN/W` on squares that also have `doorN/W`,
+  so a door edge's vision is decided by the door object, not the square flags.
+- `IsoThumpable.TestVision` and `LightingJNI` (`squareAddThumpable(north, open, isDoor, doorTrans)`)
+  read `doorTrans` from the thumpable's **current** sprite on every call; nothing caches it at
+  construction, so swapping the sprite after creation (e.g. to another carrier) takes effect.
+  An open thumpable door always counts as `doorTrans` in `LightingJNI`.
+- `FBORenderCell` uses `doorTrans` only for `IsoDoor` (translucent layer choice); thumpable doors'
+  render layers are unaffected. `IsoObject.getStressModFromThumping` uses it only with
+  `FenceTypeHigh`.
+- Vanilla see-through doors carry `doorTrans` on the closed tiles: glass doors `fixtures_doors_01`,
+  `fixtures_doors_02` (Material Door/Wood/Glass, MaterialType Glass), shop/restaurant glass doors,
+  the police bars door `location_community_police_01_4..7` (Material Door, Material2 MetalBars,
+  MaterialType Metal, `forceLocked`), chain-link fence gates `fixtures_doors_fences_01` (Material
+  MetalBars, also `HoppableW/N`, which makes them climbable), log gates and glass garage doors.
+- Verified on a dedicated server (SlidingDoors `tools/pz_server_test.py`): a closed thumpable door
+  on `fixtures_doors_02_5` returns `TestVision` Unblocked across its edge; on an opaque carrier
+  without `doorTrans` (`sd_doors_01_1`, carpentry door properties) Blocked.
+- Not verified: the native LOS grid (`LightingJNI.updateChunk`, used by zombie spotting) on a client.
+  The decompiled call passes the same flag, but gameplay confirmation is still needed.

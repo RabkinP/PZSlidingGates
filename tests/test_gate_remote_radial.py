@@ -69,6 +69,7 @@ function car:getAnimalTrailerSize() return 0 end
 function car:getScript() end
 function car:getUseablePart() end
 function car:getClosestWindow() end
+function car:isTrunkLocked() return false end
 ISVehicleMenu.FillPartMenu=function() end
 ISVehicleMenu.doTowingMenu=function() end
 ISWashVehicle={hasBlood=function() return false end}
@@ -132,12 +133,14 @@ p.car=nil;p.nearCar=nil
 JoypadState.players[2]={};m=open()
 assert(focus==m and m.hideButton==Joypad.DPadUp and p.ignoreAim)
 -- Exercise the real keyboard dispatcher: vanilla refuses V without a car.
-m:undisplay();ISUIHandler.onKeyStartPressed(1);assert(m.visible and remoteSlice(m))
+-- Our listener runs beside the unchanged vanilla key-start handler.
+function keyStart(key) SGGateRemoteRadial.onKeyStartPressed(key);ISUIHandler.onKeyStartPressed(key) end
+m:undisplay();keyStart(1);assert(m.visible and remoteSlice(m))
 ISUIHandler.onKeyPressed(1);assert(m.visible) -- toggle setting
-ISUIHandler.onKeyStartPressed(1);assert(not m.visible)
-core.toggle=false;ISUIHandler.onKeyStartPressed(1);assert(m.visible)
+keyStart(1);assert(not m.visible)
+core.toggle=false;keyStart(1);assert(m.visible)
 p.x=oldX+21;ISUIHandler.onKeyPressed(1);assert(not m.visible) -- range lost before release
-ISUIHandler.onKeyStartPressed(1);assert(not m.visible);p.x=oldX
+keyStart(1);assert(not m.visible);p.x=oldX
 m=open()
 -- Selection goes through the existing power/authority path, with fresh checks.
 local slice=remoteSlice(m)
@@ -146,5 +149,17 @@ assert(not slice.callback(unpack(slice.args)) and p.message=='Tooltip_SG_Drive_p
 drive:getSquare().electricity=true
 assert(slice.callback(unpack(slice.args)))
 assert(SGGate.findRole(id,'leaf'):IsOpen())
+-- Another mod wrapping the wheel (Arcadia RV Interiors) keeps its slice even
+-- when our remote lookup fails; the error is contained, vanilla still opens.
+local sgOutside=ISVehicleMenu.showRadialMenuOutside
+function ISVehicleMenu.showRadialMenuOutside(c) sgOutside(c);getPlayerRadialMenu(c:getPlayerNum()):addSlice('UI_enterrvinterior') end
+local nearest=SGGateRemote.nearest
+SGGateRemote.nearest=function() error('boom') end
+local oldPrint=print;print=function() end
+p.nearCar=car;m=open();assert(m.visible)
+local rv=false;for _,s in ipairs(m.slices) do rv=rv or s.text=='UI_enterrvinterior' end;assert(rv and not remoteSlice(m))
+m:undisplay();p.car=car;m=open();assert(m.visible and not remoteSlice(m))
+p.car=nil;p.nearCar=nil;m:undisplay();keyStart(1);assert(not m.visible)
+print=oldPrint;SGGateRemote.nearest=nearest
 ''')
-print('PASS native V wheels: range, pairing, possession, vehicle options, toggle, pause, split-screen, joypad and activation')
+print('PASS native V wheels: range, pairing, possession, vehicle options, toggle, pause, split-screen, joypad, activation and foreign wrapper isolation')

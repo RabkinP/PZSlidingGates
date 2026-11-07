@@ -34,6 +34,7 @@ Use `art/update_straight_slide.py` and `art/export_chainlink.py` after inspectin
 
 `art/README.md` records historical designs. Its tail, long-beam and earlier placement sections are superseded by the current invariants above. Update these rules when an authorized design change alters them.
 
+- Locks belong to vanilla and lock mods; the mod only reads them. `shared/SG_GateLock.lua` (authority only) reports a gate locked while any opening carrier (leaf/slave; pocket blockers ignored) has a vanilla sign: `isLockedByKey`, `isLocked`, `isLockedByPadlock` or `modData.CustomLock`. Nothing is written, copied or stored, and no mod-specific field is read (they change; Lock Every Door, which uses only its own fields, is unsupported). Opening a locked gate is refused on every path, including drive and remote (`reason = "locked"`, `IGUI_PlayerText_SG_GateLocked`); closing follows the engine's own lock rules. Players unlock the carrier they locked with their lock mod. Evidence: `tests/test_gate_lock.py`.
 - Saved data is versioned: registry `entry.version` and part `modData.sgVersion` (absent = 1), current `SGGate.DATA_VERSION`. Any change to saved meaning (health, model names, roles) raises the version and appends a step to `MIGRATIONS` in `SG_GateCore.lua` (`entry` runs once per registry entry via `ensureIdentity`; `part` runs when each part loads). Version 2 converts old health (base + per-level bonus) to vanilla level × 300, keeping each carrier's damage fraction. Verify with `tests/test_gate_migration.py`.
 
 ## Construction preview resources

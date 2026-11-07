@@ -131,17 +131,17 @@ function SGGateRemote.handleRequest(character, args)
     if not valid then return false, reason end
     if args.open == state.open then return true, "unchanged" end
     if args.revision ~= state.revision then return false, "stale" end
-    if not SGGatePower.complete(character, args.id, args.instance, args.open, SGGateRemote.range) then
-        return false, "blocked"
+    local ok, refusal = SGGatePower.complete(character, args.id, args.instance, args.open, SGGateRemote.range)
+    if not ok then
+        return false, refusal or "blocked"
     end
     return true, "accepted"
 end
 
 function SGGateRemote.message(character, reason)
     if not character then return end
-    local key = "Tooltip_SG_RemoteUnavailable"
-    if reason == "blocked" then key = "IGUI_PlayerText_DoorBlocked"
-    elseif reason == "power" or reason == "busy" then key = "Tooltip_SG_Drive_" .. reason end
+    local key = SGGate.refusalText(reason) or "Tooltip_SG_RemoteUnavailable"
+    if reason == "power" or reason == "busy" then key = "Tooltip_SG_Drive_" .. reason end
     character:setHaloNote(getText(key), 255, 255, 255, 256)
 end
 

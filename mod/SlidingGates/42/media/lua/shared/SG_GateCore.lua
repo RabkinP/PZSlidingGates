@@ -8,6 +8,7 @@
 -- N edges extend along -X; W edges along +Y. Registry/part metadata stores the orientation.
 
 require "SG_GateCommon"
+require "SG_GateLock"
 require "SG_GatePower"
 require "SG_GateMotor"
 if isClient() then return end
@@ -722,7 +723,7 @@ local function syncGate(id)
     local target = changed
     print(string.format("[SGGate] toggle request for %s: target open=%s, leaf toggled by engine=%s, vehicle=%s",
         id, tostring(target), tostring(lo ~= last), tostring(getPlayer() and getPlayer():getVehicle() ~= nil)))
-    local function rejectRequest()
+    local function rejectRequest(locked)
         -- refused: undo the toggle the engine already did on the leaf door (no animation) and tell the player
         if leaf:IsOpen() ~= last then
             leaf:ToggleDoorSilent()
@@ -739,7 +740,12 @@ local function syncGate(id)
             end
         end
         SGGate.applyModel(leaf)
-        notifyBlocked()
+        if locked then SGGateLock.notify() else notifyBlocked() end
+    end
+    -- Opening needs the lock mod's own unlock first; closing follows the engine's rules.
+    if target and SGGateLock.isLocked(id) then
+        rejectRequest(true)
+        return
     end
     if SGGate.isBlocked(id, target) then
         rejectRequest()
@@ -875,12 +881,19 @@ function SGGate.isMoving(id)
     return moving[id] ~= nil or unresolved[id] ~= nil or (not isServer() and leaf ~= nil and leaf:isAnimating())
 end
 
--- open/close from code (menu, remote): toggling the leaf triggers the sync above
+-- open/close from code (menu, remote): toggling the leaf triggers the sync above.
+-- Returns success, plus a refusal reason ("locked"/"blocked") when one is known.
 function SGGate.toggle(id, player, powered)
     local leaf = findRole(id, "leaf")
     if not leaf then log("gate parts missing for " .. id); return end
     if SGGate.isMoving(id) then log("gate " .. id .. " is moving"); return end
-    if SGGate.isBlocked(id, not leaf:IsOpen()) then notifyBlocked(); return false end
+    -- Opening a locked gate is refused on every path (drive and remote only run the motor);
+    -- closing is left to the engine's own lock rules, like any door.
+    if not leaf:IsOpen() and SGGateLock.isLocked(id) then
+        if not isServer() then SGGateLock.notify(player) end
+        return false, "locked"
+    end
+    if SGGate.isBlocked(id, not leaf:IsOpen()) then notifyBlocked(); return false, "blocked" end
     requestPlayer, authorizedGate, poweredRequest = player, id, powered == true
     local ok, result = pcall(toggleDoor, leaf)
     requestPlayer, authorizedGate, poweredRequest = nil, nil, nil

@@ -24,7 +24,8 @@ function SGGate.handleRequest(player, args)
     if args.open == state.open then return true, "unchanged" end
     if args.revision ~= state.revision then return false, "stale" end
     if SGGate.isMoving(args.id) then return false, "busy" end
-    if not SGGate.toggle(args.id, player) then return false, "blocked" end
+    local ok, reason = SGGate.toggle(args.id, player)
+    if not ok then return false, reason or "blocked" end
     return true, "accepted"
 end
 

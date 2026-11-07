@@ -204,6 +204,13 @@ function SGGate.canBuild(sq, typeId, orientation, direction, side)
     return true
 end
 
+-- Halo text for a refused open/close, shared by every client and remote path.
+local REFUSAL_TEXT = {
+    blocked = "IGUI_PlayerText_DoorBlocked",
+    locked = "IGUI_PlayerText_SG_GateLocked",
+}
+function SGGate.refusalText(reason) return REFUSAL_TEXT[reason] end
+
 function SGGate.distanceTo(chr, id)
     local best
     if not chr or not chr:getCurrentSquare() then return end

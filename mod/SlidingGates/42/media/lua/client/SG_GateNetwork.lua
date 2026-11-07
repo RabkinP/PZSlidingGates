@@ -117,9 +117,9 @@ Events.OnServerCommand.Add(function(module, command, args)
         if args.state then receiveState(args.state, false) end
         if args.remote and not args.accepted and SGGateRemote then
             SGGateRemote.message(getPlayer(), args.reason)
-        elseif args.reason == "blocked" then
+        elseif SGGate.refusalText(args.reason) then
             local player = getPlayer()
-            if player then player:setHaloNote(getText("IGUI_PlayerText_DoorBlocked"), 255, 255, 255, 256) end
+            if player then player:setHaloNote(getText(SGGate.refusalText(args.reason)), 255, 255, 255, 256) end
         end
     elseif command == "removed" then
         local state = states[args.id]

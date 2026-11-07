@@ -75,6 +75,14 @@ SGGate.findRole(a,'leaf').obstructed=true
 assert(not SGGateRemote.handleRequest(p,args));SGGate.findRole(a,'leaf').obstructed=false
 assert(SGGateRemote.handleRequest(p,args));assert(not SGGateRemote.handleRequest(p,args));settle(a)
 assert(SGGateRemote.handleRequest(p,args)) -- repeated desired state does not toggle back
+-- A locked gate refuses the remote with its own reason and message; the motor does not unlock.
+local slave=SGGate.findRole(a,'slave');slave.md.CustomLock=true
+args.open=true;args.revision=SGGate.snapshot(a).revision
+local ok,reason=SGGateRemote.handleRequest(p,args);assert(not ok and reason=='locked')
+assert(not SGGate.snapshot(a).open and slave.md.CustomLock==true)
+SGGateRemote.message(p,reason);assert(p.message=='IGUI_PlayerText_SG_GateLocked')
+SGGateRemote.message(p,'blocked');assert(p.message=='IGUI_PlayerText_DoorBlocked')
+slave.md.CustomLock=nil;args.open=false
 r1.broken=true;assert(not SGGateRemote.activate(p,r1));r1.broken=false
 -- Physical remote can change hands without losing its legitimate association.
 p.inv:Remove(r1);q.inv:AddItem(r1)

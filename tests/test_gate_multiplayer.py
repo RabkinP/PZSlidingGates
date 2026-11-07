@@ -64,6 +64,10 @@ for width in (2,4):
     leaf.obstructed=true
     ok,reason=SGGate.handleRequest(player,request(true)); assert(not ok and reason=='blocked')
     leaf.obstructed=false
+    local locked=partsWithRole(id,'slave')[width]; locked.md.CustomLock=true
+    ok,reason=SGGate.handleRequest(player,request(true))
+    assert(not ok and reason=='locked' and not leaf:IsOpen() and not SGGate.snapshot(id).open)
+    locked.md.CustomLock=nil
     local normalObstruction=leaf.isObstructed
     local previousSync=leaf.synced or 0
     leaf.isObstructed=function(self) return self.open end -- obstruction changes after native preflight
@@ -134,6 +138,13 @@ function getPlayer() return player end
 client.execute('require "SG_Gate"')
 client.execute(r'''
 assert(SGGate.build==nil and SGGate.destroyGate==nil and SGGate.finalize==nil)
+function getText(key) return key end
+function player:setHaloNote(text) self.note=text end
+receive('SlidingGates','result',{id='30,20,0',request=0,accepted=false,reason='locked'})
+assert(player.note=='IGUI_PlayerText_SG_GateLocked')
+receive('SlidingGates','result',{id='30,20,0',request=0,accepted=false,reason='blocked'})
+assert(player.note=='IGUI_PlayerText_DoorBlocked')
+player.note=nil
 local id='30,20,0'
 leaf=IsoThumpable.new(nil,square(29,20,0))
 leaf.md={sgGate=id,sgRole='leaf',sgBase='SG_ChainLink_4_N_Right_G',sgType='chainlink4',sgWidth=4,sgInstance=1,sgRevision=1}

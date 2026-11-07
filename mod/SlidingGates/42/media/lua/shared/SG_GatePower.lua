@@ -92,7 +92,8 @@ function SGGatePower.complete(character, id, instance, opening, maxDistance)
     local drive = SGGate.findRole(id, "drive")
     local source, battery = SGGatePower.source(drive), SGGatePower.battery(drive)
     -- No yield between checking power, starting motion and reserving its energy.
-    if not SGGate.toggle(id, character, true) then return false end
+    local ok, reason = SGGate.toggle(id, character, true)
+    if not ok then return false, reason end
     if source == "battery" then
         setCharge(drive, battery, battery:getCurrentUsesFloat() - SGGatePower.cycleCost)
     end

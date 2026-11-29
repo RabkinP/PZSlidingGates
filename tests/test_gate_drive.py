@@ -172,6 +172,7 @@ for mode in ('singleplayer', 'server', 'client'):
       function o:getSprite() return {getName=function() return name end} end
       function o:getObjectIndex() return self.index end
       function o:getModData() return self.md end
+      function o:hasModData() return next(self.md)~=nil end
       function o:getSquare() return {AddWorldInventoryItem=function(_,item) table.insert(drops,item) end} end
       return setmetatable({object=o},{__index=ISMoveableSpriteProps})
     end

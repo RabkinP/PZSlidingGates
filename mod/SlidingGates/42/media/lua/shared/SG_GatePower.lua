@@ -127,7 +127,7 @@ Events.LoadGridsquare.Add(function(square)
     local objects = square:getObjects()
     for i = 0, objects:size() - 1 do
         local drive = objects:get(i)
-        if drive:getModData().sgRole == "drive" then
+        if drive:hasModData() and drive:getModData().sgRole == "drive" then
             local _, created = SGGatePower.ensureContainer(drive)
             clocks[drive] = nil
             if created and isServer() then drive:transmitCompleteItemToClients() end

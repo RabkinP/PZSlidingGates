@@ -918,8 +918,9 @@ cleanupSquare = function(square)
     local objects = square:getObjects()
     for i = 0, objects:size() - 1 do
         local obj = objects:get(i)
-        local md = obj:getModData()
-        if md.sgGate then
+        -- hasModData first: getModData() would create and save an empty table on every object.
+        local md = obj:hasModData() and obj:getModData()
+        if md and md.sgGate then
             if not recoveryReady then deferredSquares[square] = true; return end
             local entry = SGGate.ensureIdentity(md.sgGate)
             if not entry or (md.sgInstance and md.sgInstance ~= entry.instance) then

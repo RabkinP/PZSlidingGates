@@ -161,8 +161,8 @@ Events.LoadGridsquare.Add(function(square)
     local objects, seen = square:getObjects(), {}
     for i = 0, objects:size() - 1 do
         local obj = objects:get(i)
-        local md = obj:getModData()
-        if md.sgGate then
+        local md = obj:hasModData() and obj:getModData()
+        if md and md.sgGate then
             local entry = SGGate.registry()[md.sgGate]
             if type(entry) ~= "table" then
                 SGGate.registry()[md.sgGate] = { width = md.sgWidth or 2, orientation = md.sgOrientation or "N", direction = md.sgDirection or "forward", side = md.sgSide or "inner", quality = md.sgQuality or "high", damage = md.sgDamage or 0, instance = md.sgInstance }

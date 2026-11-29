@@ -71,6 +71,7 @@ function getWorld() return {getCell=function() return cell end,
 local function object(_,sq,sprite,openSprite,north)
  local o={sq=sq,md={},open=false,door=false,sprite=sprite,north=north}
  function o:getModData() return self.md end
+ function o:hasModData() return next(self.md)~=nil end
  function o:getSquare() return self.sq end
  function o:getContainer() return self.container end
  function o:setContainer(c) self.container=c end

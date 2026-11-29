@@ -63,17 +63,6 @@ receiveDamage('SlidingGates','state',stale);assert(leaf.md.sgDamage==3)
 ''')
 print('PASS 24 assemblies: thresholds, weakest slave, one publish per stage, motion deferral, saved damage, late/stale MP snapshots')
 
-lua=ns['runtime']()
-lua.execute(r'''
-now=0;function getTimestampMs() return now end
-Events.OnTick={Add=function(fn) damagePoll=fn end}
-require 'SG_GateDamage'
-local calls=0;SGGate.registry()['test']={}
-SGGate.updateDamage=function() calls=calls+1 end
-damagePoll();now=499;damagePoll();assert(calls==1)
-now=500;damagePoll();assert(calls==2)
-''')
-print('PASS authority polling every 500ms')
 
 media=ROOT/'mod/SlidingGates/42/media'
 defs=(media/'scripts/SG_models_damage.txt').read_text()

@@ -117,10 +117,10 @@ end
 Events.EveryOneMinute.Add(function()
     if isClient() then return end
     local now = getGameTime():getWorldAgeHours()
-    for id in pairs(SGGate.registry()) do
+    SGGate.eachLoaded(function(id)
         local drive = SGGate.findRole(id, "drive")
         if drive then SGGatePower.charge(drive, now) end
-    end
+    end)
 end)
 
 Events.LoadGridsquare.Add(function(square)

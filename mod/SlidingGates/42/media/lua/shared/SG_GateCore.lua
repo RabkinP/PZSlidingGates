@@ -312,6 +312,7 @@ function SGGate.build(sq, typeId, skillLevel, orientation, direction, quality, s
     makeStatic(gateCell(id, x, y, z, width), id, "post", staticModel(id, "SG_GuidePost"))
     for k = 0, 2 * width - 1 do makeStatic(gateCell(id, x, y, z, k), id, "rail", staticModel(id, "SG_Rail")) end
     SGGate.finalize(id) -- initial closed state: physics colliders on the opening cells
+    SGGate.markLoaded(id)
     log("gate built " .. id .. " (no drive)")
     return id
 end
@@ -933,6 +934,7 @@ cleanupSquare = function(square)
                 md.sgQuality = entry.quality
                 md.sgDamage = entry.damage
                 if md.sgRole == "leaf" then md.sgRevision = entry.revision end
+                SGGate.markLoaded(md.sgGate)
                 migratePart(obj, entry)
                 SGGate.applyModel(obj)
             end

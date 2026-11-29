@@ -84,6 +84,7 @@ local function receiveState(state, snapshot)
     SGGate.registry()[state.id] = { width = state.width, type = state.type, orientation = state.orientation or "N", direction = state.direction or "forward", side = state.side or "inner",
         quality = state.quality or "high", damage = state.damage or 0, instance = state.instance, revision = state.revision }
     if not leaf or (md.sgInstance and md.sgInstance ~= state.instance) then return end
+    SGGate.markLoaded(state.id) -- gates built in an already loaded square fire no LoadGridsquare
     applying = true
     md.sgOpen, md.sgSlavesOpen = state.open, state.slavesOpen
     -- false is a meaningful closing marker, not absence of motion.
@@ -163,6 +164,7 @@ Events.LoadGridsquare.Add(function(square)
         local obj = objects:get(i)
         local md = obj:hasModData() and obj:getModData()
         if md and md.sgGate then
+            SGGate.markLoaded(md.sgGate)
             local entry = SGGate.registry()[md.sgGate]
             if type(entry) ~= "table" then
                 SGGate.registry()[md.sgGate] = { width = md.sgWidth or 2, orientation = md.sgOrientation or "N", direction = md.sgDirection or "forward", side = md.sgSide or "inner", quality = md.sgQuality or "high", damage = md.sgDamage or 0, instance = md.sgInstance }
@@ -195,21 +197,20 @@ Events.OnTick.Add(function()
     SGGateMotor.update()
     pollTicks = pollTicks + 1
     if pollTicks % 30 == 0 then
-        for id in pairs(SGGate.registry()) do
-            local leaf = SGGate.findRole(id, "leaf")
-            if leaf and not SGGate.isMoving(id) and not leaf:isAnimating() then
+        SGGate.eachLoaded(function(id, leaf)
+            if not SGGate.isMoving(id) and not leaf:isAnimating() then
                 local md = leaf:getModData()
                 if (md.sgVisualDamage or 0) ~= (md.sgDamage or 0) then SGGate.applyModel(leaf) end
             end
-        end
+        end)
     end
     if pollTicks % 120 ~= 0 then return end
     -- Refresh only locally loaded moving/pending gates, including after a lost result.
-    for id in pairs(SGGate.registry()) do
+    SGGate.eachLoaded(function(id)
         local state = stateOf(id)
         if pending[id] or (state and state.moving) then
             SGGate.isMoving(id)
             requestSnapshot(id)
         end
-    end
+    end)
 end)

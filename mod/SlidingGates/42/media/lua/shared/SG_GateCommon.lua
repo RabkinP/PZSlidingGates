@@ -83,8 +83,9 @@ local function nearbyMetadata(id)
         if sq then
             local objects = sq:getObjects()
             for i = 0, objects:size() - 1 do
-                local md = objects:get(i):getModData()
-                if md.sgGate == id then return md end
+                local obj = objects:get(i)
+                local md = obj:hasModData() and obj:getModData()
+                if md and md.sgGate == id then return md end
             end
         end
     end
@@ -142,11 +143,24 @@ function SGGate.parts(id)
             local objects = sq:getObjects()
             for i = 0, objects:size() - 1 do
                 local obj = objects:get(i)
-                if obj:getModData().sgGate == id then result[#result + 1] = obj end
+                if obj:hasModData() and obj:getModData().sgGate == id then result[#result + 1] = obj end
             end
         end
     end
     return result
+end
+
+-- Gates seen in a loaded square this session. Periodic work visits only these, never the whole saved registry.
+local loaded = {}
+
+function SGGate.markLoaded(id) loaded[id] = true end
+
+-- Calls fn(id, leaf) for every loaded gate; forgets gates whose leaf has unloaded or which were removed.
+function SGGate.eachLoaded(fn)
+    for id in pairs(loaded) do
+        local leaf = SGGate.registry()[id] ~= nil and SGGate.findRole(id, "leaf")
+        if leaf then fn(id, leaf) else loaded[id] = nil end
+    end
 end
 
 function SGGate.findRole(id, role)

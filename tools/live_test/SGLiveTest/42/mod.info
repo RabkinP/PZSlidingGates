@@ -1,0 +1,4 @@
+name=SG Live Test
+id=SGLiveTest
+require=SlidingGates
+description=Pre-release in-game test harness for Sliding Gates. Never ship or enable on a real server.

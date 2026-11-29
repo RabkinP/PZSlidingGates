@@ -12,3 +12,4 @@ art/*_before_*.blend
 
 # Game textures extracted by research/inspect-wood-references.py; not redistributable
 research/wood-references/
+.pztest/
